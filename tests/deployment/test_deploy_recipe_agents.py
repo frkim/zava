@@ -28,17 +28,17 @@ class DeploymentChecks(unittest.TestCase):
             self.assertFalse(output["schema"]["additionalProperties"])
             self.assertEqual(output["schema"]["required"], required)
 
-    def test_npm_tarballs_use_protected_feed(self):
+    def test_npm_tarballs_use_public_registry(self):
         lock = json.loads((ROOT / "src" / "Zava.Web" / "package-lock.json").read_text(encoding="utf-8"))
         manifest = json.loads((ROOT / "src" / "Zava.Web" / "package.json").read_text(encoding="utf-8"))
         resolved = [package["resolved"] for package in lock["packages"].values() if "resolved" in package]
         self.assertTrue(resolved)
-        self.assertTrue(all(url.startswith("https://packagefeedproxy.microsoft.io/npm/") for url in resolved))
+        self.assertTrue(all(url.startswith("https://registry.npmjs.org/") for url in resolved))
         self.assertEqual(manifest["overrides"]["source-map-js"], "1.2.2")
         source_map = lock["packages"]["node_modules/source-map-js"]
         self.assertEqual(source_map["version"], "1.2.2")
         npmrc = (ROOT / "src" / "Zava.Web" / ".npmrc").read_text(encoding="utf-8")
-        self.assertNotIn("replace-registry-host=always", npmrc)
+        self.assertIn("registry=https://registry.npmjs.org/", npmrc)
 
     def test_web_runtime_uses_patched_nginx_image(self):
         dockerfile = (ROOT / "src" / "Zava.Web" / "Dockerfile").read_text(encoding="utf-8")
