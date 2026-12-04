@@ -34,11 +34,16 @@ class DeploymentChecks(unittest.TestCase):
         resolved = [package["resolved"] for package in lock["packages"].values() if "resolved" in package]
         self.assertTrue(resolved)
         self.assertTrue(all(url.startswith("https://packagefeedproxy.microsoft.io/npm/") for url in resolved))
-        self.assertEqual(manifest["overrides"]["source-map-js"], "1.2.1")
-        source_map = lock["packages"]["node_modules/postcss/node_modules/source-map-js"]
-        self.assertEqual(source_map["version"], "1.2.1")
+        self.assertEqual(manifest["overrides"]["source-map-js"], "1.2.2")
+        source_map = lock["packages"]["node_modules/source-map-js"]
+        self.assertEqual(source_map["version"], "1.2.2")
         npmrc = (ROOT / "src" / "Zava.Web" / ".npmrc").read_text(encoding="utf-8")
         self.assertNotIn("replace-registry-host=always", npmrc)
+
+    def test_web_runtime_uses_patched_nginx_image(self):
+        dockerfile = (ROOT / "src" / "Zava.Web" / "Dockerfile").read_text(encoding="utf-8")
+        self.assertIn("FROM nginx:1.31.10-alpine@sha256:", dockerfile)
+        self.assertIn("RUN apk upgrade --no-cache", dockerfile)
 
     def test_token_uses_explicit_subscription_and_provider(self):
         with patch.dict(deployment.os.environ, {
