@@ -48,9 +48,13 @@ resource project 'Microsoft.CognitiveServices/accounts/projects@2025-06-01' = {
   }
 }
 
+// The account rejects concurrent child updates ("conflicting state"), so serialize after the project.
 resource model 'Microsoft.CognitiveServices/accounts/deployments@2025-06-01' = {
   parent: account
   name: modelDeploymentName
+  dependsOn: [
+    project
+  ]
   sku: {
     name: modelSku
     capacity: modelCapacity
