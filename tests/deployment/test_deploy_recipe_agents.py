@@ -42,7 +42,7 @@ class DeploymentChecks(unittest.TestCase):
 
     def test_web_runtime_uses_patched_nginx_image(self):
         dockerfile = (ROOT / "src" / "Zava.Web" / "Dockerfile").read_text(encoding="utf-8")
-        self.assertIn("FROM nginx:1.31.10-alpine@sha256:", dockerfile)
+        self.assertIn("FROM nginx:1.31.11-alpine@sha256:", dockerfile)
         self.assertIn("RUN apk upgrade --no-cache", dockerfile)
 
     def test_token_uses_explicit_subscription_and_provider(self):
